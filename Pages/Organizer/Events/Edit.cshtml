@@ -1,0 +1,15 @@
+@page "{id:int}"
+@model CampusEvents.Pages.Organizer.Events.EditModel
+@{ ViewData["Title"] = "Edit event"; }
+
+<h1 class="h3 mb-3">Edit event</h1>
+<div class="card shadow-sm"><div class="card-body p-4">
+    <form method="post">
+        <partial name="_EventForm" for="Input" view-data="ViewData" />
+        <div class="mt-4 d-flex gap-2">
+            <button class="btn btn-primary">Save changes</button>
+            <a class="btn btn-outline-secondary" asp-page="Index">Back</a>
+        </div>
+    </form>
+</div></div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

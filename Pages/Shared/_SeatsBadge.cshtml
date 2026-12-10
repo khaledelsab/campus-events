@@ -1,0 +1,17 @@
+@model Event
+@if (Model.Status == EventStatus.Cancelled)
+{
+    <span class="badge bg-secondary">Cancelled</span>
+}
+else if (Model.SeatsLeft == 0)
+{
+    <span class="badge bg-danger">Full</span>
+}
+else if (Model.SeatsLeft <= 5)
+{
+    <span class="badge bg-warning text-dark">Only @Model.SeatsLeft left</span>
+}
+else
+{
+    <span class="badge bg-success">@Model.SeatsLeft seats left</span>
+}

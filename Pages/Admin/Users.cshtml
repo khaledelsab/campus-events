@@ -1,0 +1,31 @@
+@page
+@model CampusEvents.Pages.Admin.UsersModel
+@{ ViewData["Title"] = "Users"; }
+
+<h1 class="h3 mb-3">Manage users</h1>
+<div class="table-responsive">
+<table class="table bg-white shadow-sm">
+    <thead class="table-light"><tr><th>Name</th><th>Email</th><th>Phone</th><th>Role</th><th></th></tr></thead>
+    <tbody>
+    @foreach (var u in Model.Users)
+    {
+        <tr>
+            <td>@u.FullName</td><td>@u.Email</td><td>@u.Phone</td>
+            <td>
+                <form method="post" asp-page-handler="Role" class="d-flex gap-2">
+                    <input type="hidden" name="id" value="@u.Id" />
+                    <select name="role" class="form-select form-select-sm w-auto">
+                        @foreach (var r in new[] { Roles.Student, Roles.Organizer, Roles.Admin })
+                        {
+                            <option value="@r" selected="@(u.Role == r)">@r</option>
+                        }
+                    </select>
+                    <button class="btn btn-sm btn-primary">Save</button>
+                </form>
+            </td>
+            <td></td>
+        </tr>
+    }
+    </tbody>
+</table>
+</div>

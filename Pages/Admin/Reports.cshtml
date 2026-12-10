@@ -1,0 +1,81 @@
+@page
+@model CampusEvents.Pages.Admin.ReportsModel
+@{ ViewData["Title"] = "Dashboard"; }
+
+<h1 class="h3 mb-1">Dashboard &amp; reports</h1>
+<p class="text-muted mb-4">Summary of events, registrations, remaining seats and attendance.</p>
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+        <div class="card stat-card stat-blue shadow-sm"><div class="card-body">
+            <div class="text-muted small"><i class="bi bi-calendar-event me-1"></i>Total events</div>
+            <div class="display-6">@Model.Stats.TotalEvents</div>
+            <div class="small text-muted">@Model.Stats.PublishedEvents published</div>
+        </div></div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="card stat-card stat-green shadow-sm"><div class="card-body">
+            <div class="text-muted small"><i class="bi bi-person-check me-1"></i>Registrations</div>
+            <div class="display-6">@Model.Stats.TotalRegistrations</div>
+            <div class="small text-muted">confirmed</div>
+        </div></div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="card stat-card stat-orange shadow-sm"><div class="card-body">
+            <div class="text-muted small"><i class="bi bi-ticket-perforated me-1"></i>Remaining seats</div>
+            <div class="display-6">@Model.Stats.TotalSeatsLeft</div>
+            <div class="small text-muted">in published events</div>
+        </div></div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="card stat-card stat-purple shadow-sm"><div class="card-body">
+            <div class="text-muted small"><i class="bi bi-clipboard-check me-1"></i>Attendance</div>
+            <div class="display-6">@Model.Stats.Attended</div>
+            <div class="small text-muted">attended, @Model.Stats.Absent absent</div>
+        </div></div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <h2 class="h5">Registrations per event</h2>
+        <div class="table-responsive">
+        <table class="table bg-white shadow-sm">
+            <thead class="table-light">
+                <tr><th>Event</th><th>Date</th><th style="width:25%">Seats used</th><th>Left</th><th>Attended</th><th>Absent</th></tr>
+            </thead>
+            <tbody>
+            @foreach (var row in Model.Stats.Rows)
+            {
+                var percent = row.Capacity == 0 ? 0 : row.Registered * 100 / row.Capacity;
+                <tr>
+                    <td>@row.Title</td>
+                    <td>@row.StartDate.ToString("dd MMM yyyy")</td>
+                    <td>
+                        <div class="progress" style="height: 18px;">
+                            <div class="progress-bar @(percent >= 90 ? "bg-danger" : "bg-primary")" style="width:@percent%">@row.Registered/@row.Capacity</div>
+                        </div>
+                    </td>
+                    <td>@row.SeatsLeft</td>
+                    <td>@row.Attended</td>
+                    <td>@row.Absent</td>
+                </tr>
+            }
+            </tbody>
+        </table>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <h2 class="h5">Events by category</h2>
+        <ul class="list-group shadow-sm">
+            @foreach (var c in Model.Stats.ByCategory)
+            {
+                <li class="list-group-item d-flex justify-content-between align-items-center">
+                    @c.Category
+                    <span class="badge bg-primary rounded-pill">@c.Events</span>
+                </li>
+            }
+        </ul>
+        <p class="small text-muted mt-3">Total users in the system: @Model.Stats.UsersCount</p>
+    </div>
+</div>

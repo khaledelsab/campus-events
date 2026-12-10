@@ -1,0 +1,22 @@
+@model Event
+@* One event card. Used in the Home page and the Events catalogue. *@
+<div class="card h-100 event-card shadow-sm">
+    <div class="card-header-strip cat-@(Model.CategoryId % 4)">
+        <span class="fw-semibold"><i class="bi bi-tag me-1"></i>@Model.Category?.Name</span>
+        <partial name="_SeatsBadge" model="Model" />
+    </div>
+    <div class="card-body d-flex flex-column">
+        <div class="d-flex gap-3 mb-3">
+            <div class="date-box">
+                <div class="day">@Model.StartDate.ToString("dd")</div>
+                <div class="month">@Model.StartDate.ToString("MMM")</div>
+            </div>
+            <div>
+                <h5 class="card-title mb-1">@Model.Title</h5>
+                <div class="text-muted small"><i class="bi bi-clock me-1"></i>@Model.StartDate.ToString("ddd HH:mm")</div>
+                <div class="text-muted small"><i class="bi bi-geo-alt me-1"></i>@Model.Venue</div>
+            </div>
+        </div>
+        <a asp-page="/Events/Details" asp-route-id="@Model.Id" class="btn btn-outline-primary mt-auto">View details</a>
+    </div>
+</div>

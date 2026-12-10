@@ -1,0 +1,54 @@
+@page
+@model CampusEvents.Pages.Organizer.Events.IndexModel
+@{ ViewData["Title"] = "Manage events"; }
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">@(User.IsInRole(Roles.Admin) ? "All events" : "My events")</h1>
+    <a class="btn btn-primary" asp-page="Create"><i class="bi bi-plus-lg"></i> New event</a>
+</div>
+
+@if (!Model.Events.Any())
+{
+    <div class="alert alert-info">No events yet. Create your first one!</div>
+}
+else
+{
+    <div class="table-responsive">
+    <table class="table table-hover bg-white shadow-sm">
+        <thead class="table-light">
+            <tr><th>Title</th><th>Date</th><th>Registered / Capacity</th><th>Status</th><th class="text-end">Actions</th></tr>
+        </thead>
+        <tbody>
+        @foreach (var e in Model.Events)
+        {
+            <tr>
+                <td><a asp-page="/Events/Details" asp-route-id="@e.Id">@e.Title</a></td>
+                <td>@e.StartDate.ToString("dd MMM yyyy HH:mm")</td>
+                <td>@e.ConfirmedCount / @e.Capacity</td>
+                <td>
+                    <span class="badge @(e.Status == EventStatus.Published ? "bg-success" : e.Status == EventStatus.Draft ? "bg-secondary" : "bg-danger")">@e.Status</span>
+                </td>
+                <td class="text-end">
+                    <div class="d-inline-flex gap-1 flex-wrap justify-content-end">
+                        <a class="btn btn-sm btn-outline-primary" asp-page="Edit" asp-route-id="@e.Id">Edit</a>
+                        <a class="btn btn-sm btn-outline-dark" asp-page="/Organizer/Attendance" asp-route-eventId="@e.Id">Attendance</a>
+                        @if (e.Status == EventStatus.Draft)
+                        {
+                            <form method="post" asp-page-handler="Publish" asp-route-id="@e.Id"><button class="btn btn-sm btn-success">Publish</button></form>
+                        }
+                        @if (e.Status == EventStatus.Published)
+                        {
+                            <form method="post" asp-page-handler="Unpublish" asp-route-id="@e.Id"><button class="btn btn-sm btn-outline-secondary">Unpublish</button></form>
+                        }
+                        @if (e.Status != EventStatus.Cancelled)
+                        {
+                            <form method="post" asp-page-handler="Cancel" asp-route-id="@e.Id"><button class="btn btn-sm btn-outline-danger" data-confirm="Cancel this event? Students will no longer be able to register.">Cancel event</button></form>
+                        }
+                    </div>
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+    </div>
+}

@@ -1,0 +1,70 @@
+@page "{id:int}"
+@model CampusEvents.Pages.Events.DetailsModel
+@{ ViewData["Title"] = Model.Event.Title; }
+
+<nav aria-label="breadcrumb"><ol class="breadcrumb">
+    <li class="breadcrumb-item"><a asp-page="/Index">Home</a></li>
+    <li class="breadcrumb-item"><a asp-page="/Events/Index">Events</a></li>
+    <li class="breadcrumb-item active">@Model.Event.Title</li>
+</ol></nav>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <span class="badge bg-primary mb-2">@Model.Event.Category?.Name</span>
+        <partial name="_SeatsBadge" model="Model.Event" />
+        <h1 class="h2 mt-2">@Model.Event.Title</h1>
+        <p class="text-muted">Organized by @Model.Event.OrganizerName</p>
+        <hr />
+        <h2 class="h5">About this event</h2>
+        <p style="white-space: pre-line">@Model.Event.Description</p>
+        @if (!string.IsNullOrWhiteSpace(Model.Event.Requirements))
+        {
+            <h2 class="h5 mt-4">Requirements</h2>
+            <p>@Model.Event.Requirements</p>
+        }
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card shadow-sm sticky-box">
+            <div class="card-body">
+                <ul class="list-unstyled detail-meta">
+                    <li><i class="bi bi-calendar3 me-2"></i><strong>Starts:</strong> @Model.Event.StartDate.ToString("ddd, dd MMM yyyy HH:mm")</li>
+                    <li><i class="bi bi-calendar-check me-2"></i><strong>Ends:</strong> @Model.Event.EndDate.ToString("ddd, dd MMM yyyy HH:mm")</li>
+                    <li><i class="bi bi-geo-alt me-2"></i><strong>Venue:</strong> @Model.Event.Venue</li>
+                    <li><i class="bi bi-people me-2"></i><strong>Capacity:</strong> @Model.Event.Capacity (@Model.Event.SeatsLeft left)</li>
+                    <li><i class="bi bi-hourglass-split me-2"></i><strong>Register by:</strong> @Model.Event.RegistrationDeadline.ToString("dd MMM yyyy HH:mm")</li>
+                </ul>
+
+                <div class="progress mb-3" role="progressbar" aria-label="Seats taken">
+                    <div class="progress-bar" style="width:@(Model.Event.Capacity == 0 ? 0 : Model.Event.ConfirmedCount * 100 / Model.Event.Capacity)%"></div>
+                </div>
+
+                @if (!User.Identity!.IsAuthenticated)
+                {
+                    <a class="btn btn-primary w-100" asp-page="/Account/Login" asp-route-returnUrl="@Url.Page("/Events/Details", new { id = Model.Event.Id })">Sign in to register</a>
+                }
+                else if (!User.IsInRole(Roles.Student))
+                {
+                    <div class="alert alert-info mb-0 small">Only students can register for events.</div>
+                }
+                else if (Model.MyRegistration != null)
+                {
+                    <div class="alert alert-success small">You are registered for this event.</div>
+                    <a class="btn btn-outline-secondary w-100" asp-page="/Student/MyRegistrations">Go to my registrations</a>
+                }
+                else if (Model.Event.IsRegistrationOpen)
+                {
+                    <form method="post" asp-page-handler="Register" asp-route-id="@Model.Event.Id">
+                        <button class="btn btn-success w-100 btn-lg">Register now</button>
+                    </form>
+                }
+                else
+                {
+                    <button class="btn btn-secondary w-100" disabled>
+                        @(Model.Event.Status == EventStatus.Cancelled ? "Event cancelled" : Model.Event.SeatsLeft == 0 ? "Event is full" : "Registration closed")
+                    </button>
+                }
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,33 @@
+@page
+@model IndexModel
+@{ ViewData["Title"] = "Home"; }
+
+<section class="hero mb-5">
+    <h1 class="display-5 fw-bold">Discover campus events &amp; workshops</h1>
+    <p class="lead mb-4">Browse, register and track every session in one place.</p>
+    <form method="get" asp-page="/Events/Index" class="row g-2">
+        <div class="col-md-6"><input name="Search" class="form-control form-control-lg" placeholder="Search by event title..." /></div>
+        <div class="col-md-4">
+            <select name="CategoryId" class="form-select form-select-lg" asp-items="@(new SelectList(Model.Categories, "Id", "Name"))">
+                <option value="">All categories</option>
+            </select>
+        </div>
+        <div class="col-md-2 d-grid"><button class="btn btn-warning btn-lg"><i class="bi bi-search"></i> Search</button></div>
+    </form>
+</section>
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="h4 mb-0">Upcoming events</h2>
+    <a asp-page="/Events/Index">See all &rarr;</a>
+</div>
+
+@if (!Model.Upcoming.Any())
+{
+    <div class="alert alert-info">No upcoming events yet. Please check back soon.</div>
+}
+<div class="row g-4">
+    @foreach (var e in Model.Upcoming)
+    {
+        <div class="col-sm-6 col-lg-4"><partial name="_EventCard" model="e" /></div>
+    }
+</div>

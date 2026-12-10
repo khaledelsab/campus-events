@@ -1,0 +1,44 @@
+@page
+@model CampusEvents.Pages.Organizer.AttendanceModel
+@{ ViewData["Title"] = "Attendance"; }
+
+<a asp-page="/Organizer/Events/Index" class="small">&larr; Back to events</a>
+<h1 class="h3 mt-2">Attendance: @Model.Event.Title</h1>
+<p class="text-muted">@Model.Event.StartDate.ToString("dd MMM yyyy HH:mm") &middot; @Model.Event.Venue &middot; @Model.Registrations.Count registered</p>
+
+@if (!Model.Registrations.Any())
+{
+    <div class="alert alert-info">No registered participants yet.</div>
+}
+else
+{
+    <div class="table-responsive">
+    <table class="table bg-white shadow-sm">
+        <thead class="table-light"><tr><th>#</th><th>Student</th><th>Email</th><th>Current</th><th class="text-end">Mark as</th></tr></thead>
+        <tbody>
+        @{ var n = 1; }
+        @foreach (var r in Model.Registrations)
+        {
+            <tr>
+                <td>@(n++)</td>
+                <td>@r.StudentName</td>
+                <td>@r.StudentEmail</td>
+                <td>
+                    @if (r.Attendance == AttendanceStatus.Attended) { <span class="badge bg-success">Attended</span> }
+                    else if (r.Attendance == AttendanceStatus.Absent) { <span class="badge bg-warning text-dark">Absent</span> }
+                    else { <span class="text-muted">Not recorded</span> }
+                </td>
+                <td class="text-end">
+                    <form method="post" class="d-inline-flex gap-1">
+                        <input type="hidden" name="eventId" value="@Model.Event.Id" />
+                        <input type="hidden" name="registrationId" value="@r.Id" />
+                        <button name="status" value="Attended" class="btn btn-sm btn-success">Attended</button>
+                        <button name="status" value="Absent" class="btn btn-sm btn-outline-warning">Absent</button>
+                    </form>
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+    </div>
+}
