@@ -28,6 +28,9 @@ builder.Services.AddAuthentication("Cookies").AddCookie("Cookies", o =>
 
 // BACKEND TODO: replace FakeEventService with an EF Core implementation (EfEventService)
 // and register DbContext + connection string like in Lab 9.
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddSingleton<FakeAccountService>();
+builder.Services.AddSingleton<IAccountService>(sp => sp.GetRequiredService<FakeAccountService>());
 builder.Services.AddSingleton<IEventService, FakeEventService>();
 
 var app = builder.Build();

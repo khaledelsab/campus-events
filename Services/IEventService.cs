@@ -29,15 +29,7 @@ public interface IEventService
     List<EventRegistration> GetEventRegistrations(int eventId);
     (bool Ok, string Message) MarkAttendance(int registrationId, AttendanceStatus status, string userId, bool isAdmin);
 
-    // ---- Accounts (BACKEND: replace with Identity UserManager / SignInManager) ----
-    AppUser? ValidateLogin(string email, string password);
-    (bool Ok, string Message, AppUser? User) RegisterStudent(RegisterInput input);
-    AppUser? GetUser(string id);
-    (bool Ok, string Message) UpdateProfile(string id, ProfileInput input);
-
     // ---- Admin ----
-    List<AppUser> GetUsers();
-    (bool Ok, string Message) ChangeUserRole(string userId, string role);
     (bool Ok, string Message) AddCategory(Category c);
     (bool Ok, string Message) DeleteCategory(int id);
     ReportStats GetStats();

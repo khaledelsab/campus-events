@@ -27,7 +27,7 @@ public class AppUser
     public string Id { get; set; } = Guid.NewGuid().ToString();
     public string FullName { get; set; } = "";
     public string Email { get; set; } = "";
-    public string Password { get; set; } = "";   // demo only - Identity hashes passwords
+    public string PasswordHash { get; set; } = "";
     public string? Phone { get; set; }
     public string Role { get; set; } = Roles.Student;
 }
@@ -98,6 +98,8 @@ public class EventInput : IValidatableObject
 
     public IEnumerable<ValidationResult> Validate(ValidationContext ctx)
     {
+        if (Id == 0 && StartDate <= DateTime.Now)
+            yield return new ValidationResult("Start date must be in the future.", new[] { nameof(StartDate) });
         if (EndDate <= StartDate)
             yield return new ValidationResult("End date must be later than start date.", new[] { nameof(EndDate) });
         if (RegistrationDeadline > StartDate)

@@ -5,26 +5,26 @@ namespace CampusEvents.Pages.Account;
 
 public class ProfileModel : PageModel
 {
-    private readonly IEventService _svc;
-    public ProfileModel(IEventService svc) => _svc = svc;
+    private readonly IAccountService _accounts;
+    public ProfileModel(IAccountService accounts) => _accounts = accounts;
 
     [BindProperty] public ProfileInput Input { get; set; } = new();
     public string Email { get; set; } = "";
 
-    public IActionResult OnGet()
+    public async Task<IActionResult> OnGetAsync()
     {
-        var u = _svc.GetUser(User.UserId());
+        var u = await _accounts.GetUserAsync(User.UserId());
         if (u == null) return NotFound();
         Email = u.Email;
         Input = new ProfileInput { FullName = u.FullName, Phone = u.Phone };
         return Page();
     }
 
-    public IActionResult OnPost()
+    public async Task<IActionResult> OnPostAsync()
     {
-        Email = _svc.GetUser(User.UserId())?.Email ?? "";
+        Email = (await _accounts.GetUserAsync(User.UserId()))?.Email ?? "";
         if (!ModelState.IsValid) return Page();
-        var (ok, msg) = _svc.UpdateProfile(User.UserId(), Input);
+        var (ok, msg) = await _accounts.UpdateProfileAsync(User.UserId(), Input);
         TempData[ok ? "Success" : "Error"] = msg;
         return RedirectToPage();
     }

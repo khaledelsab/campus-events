@@ -5,16 +5,16 @@ namespace CampusEvents.Pages.Admin;
 
 public class UsersModel : PageModel
 {
-    private readonly IEventService _svc;
-    public UsersModel(IEventService svc) => _svc = svc;
+    private readonly IAccountService _accounts;
+    public UsersModel(IAccountService accounts) => _accounts = accounts;
 
     public List<AppUser> Users { get; set; } = new();
 
-    public void OnGet() => Users = _svc.GetUsers();
+    public async Task OnGetAsync() => Users = await _accounts.GetUsersAsync();
 
-    public IActionResult OnPostRole(string id, string role)
+    public async Task<IActionResult> OnPostRoleAsync(string id, string role)
     {
-        var (ok, msg) = _svc.ChangeUserRole(id, role);
+        var (ok, msg) = await _accounts.ChangeRoleAsync(id, role, User.UserId());
         TempData[ok ? "Success" : "Error"] = msg;
         return RedirectToPage();
     }

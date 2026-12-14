@@ -5,29 +5,25 @@ namespace CampusEvents.Services;
 /// <summary>
 /// In-memory demo data so the frontend works without a database.
 /// BACKEND TEAM: delete this file once EfEventService is ready.
-/// Demo logins:  admin@campus.edu / Admin@123   org@campus.edu / Org@123   student@campus.edu / Student@123
 /// </summary>
 public class FakeEventService : IEventService
 {
     private readonly object _lock = new();
+    private readonly FakeAccountService _accounts;
     private readonly List<Category> _cats = new();
-    private readonly List<AppUser> _users = new();
     private readonly List<Event> _events = new();
     private readonly List<EventRegistration> _regs = new();
     private int _nextEvent = 1, _nextCat = 1, _nextReg = 1;
 
-    public FakeEventService()
+    public FakeEventService(FakeAccountService accounts)
     {
+        _accounts = accounts;
         foreach (var (n, d) in new[] {
             ("Technology", "Coding, AI and engineering workshops"),
             ("Career", "CV clinics, interviews and career fairs"),
             ("Arts & Culture", "Music, theatre and design"),
             ("Sports", "Tournaments and fitness sessions") })
             _cats.Add(new Category { Id = _nextCat++, Name = n, Description = d });
-
-        _users.Add(new AppUser { Id = "u-admin", FullName = "Admin User", Email = "admin@campus.edu", Password = "Admin@123", Role = Roles.Admin });
-        _users.Add(new AppUser { Id = "u-org", FullName = "Sara Organizer", Email = "org@campus.edu", Password = "Org@123", Role = Roles.Organizer });
-        _users.Add(new AppUser { Id = "u-stu", FullName = "Omar Student", Email = "student@campus.edu", Password = "Student@123", Role = Roles.Student });
 
         var titles = new (string t, int cat, string venue, int days, int cap)[] {
             ("ASP.NET Core Razor Pages Workshop", 1, "Lab 3, Engineering Building", 5, 30),
@@ -64,10 +60,12 @@ public class FakeEventService : IEventService
     private void Seed(int ev, string uid, string name, string email) =>
         _regs.Add(new EventRegistration { Id = _nextReg++, EventId = ev, StudentId = uid, StudentName = name, StudentEmail = email });
 
+    private int Confirmed(int eventId) => _regs.Count(r => r.EventId == eventId && r.Status == RegistrationStatus.Confirmed);
+
     private Event Hydrate(Event e)
     {
         e.Category = _cats.FirstOrDefault(c => c.Id == e.CategoryId);
-        e.ConfirmedCount = _regs.Count(r => r.EventId == e.Id && r.Status == RegistrationStatus.Confirmed);
+        e.ConfirmedCount = Confirmed(e.Id);
         return e;
     }
 
@@ -97,15 +95,20 @@ public class FakeEventService : IEventService
         lock (_lock)
         {
             var e = _events.FirstOrDefault(x => x.Id == eventId);
-            var u = _users.FirstOrDefault(x => x.Id == studentId);
+            var u = _accounts.Find(studentId);
             if (e == null || u == null) return (false, "Event not found.");
-            Hydrate(e);
-            if (e.Status == EventStatus.Cancelled) return (false, "This event has been cancelled.");
-            if (e.Status != EventStatus.Published) return (false, "This event is not open for registration.");
-            if (DateTime.Now > e.RegistrationDeadline) return (false, "The registration deadline has passed.");
-            if (_regs.Any(r => r.EventId == eventId && r.StudentId == studentId && r.Status == RegistrationStatus.Confirmed)) return (false, "You are already registered for this event.");
-            if (e.SeatsLeft <= 0) return (false, "Sorry, this event is full.");
-            _regs.Add(new EventRegistration { Id = _nextReg++, EventId = eventId, StudentId = studentId, StudentName = u.FullName, StudentEmail = u.Email });
+            var existing = _regs.FirstOrDefault(r => r.EventId == eventId && r.StudentId == studentId);
+            var error = EventRules.RegistrationError(e, existing?.Status == RegistrationStatus.Confirmed, Confirmed(eventId));
+            if (error != null) return (false, error);
+
+            if (existing == null)
+                _regs.Add(new EventRegistration { Id = _nextReg++, EventId = eventId, StudentId = studentId, StudentName = u.FullName, StudentEmail = u.Email });
+            else
+            {
+                existing.Status = RegistrationStatus.Confirmed;
+                existing.RegistrationDate = DateTime.Now;
+                existing.Attendance = AttendanceStatus.NotRecorded;
+            }
             return (true, "You are registered successfully!");
         }
     }
@@ -116,9 +119,8 @@ public class FakeEventService : IEventService
         {
             var r = _regs.FirstOrDefault(x => x.Id == registrationId && x.StudentId == studentId);
             if (r == null) return (false, "Registration not found.");
-            var e = _events.First(x => x.Id == r.EventId);
-            if (r.Status == RegistrationStatus.Cancelled) return (false, "Already cancelled.");
-            if (e.StartDate <= DateTime.Now) return (false, "You cannot cancel after the event has started.");
+            var error = EventRules.CancellationError(r, _events.First(x => x.Id == r.EventId));
+            if (error != null) return (false, error);
             r.Status = RegistrationStatus.Cancelled;
             return (true, "Your registration was cancelled.");
         }
@@ -141,7 +143,7 @@ public class FakeEventService : IEventService
     public List<Event> GetOrganizerEvents(string userId, bool isAdmin)
     { lock (_lock) return _events.Where(e => isAdmin || e.OrganizerId == userId).Select(Hydrate).OrderByDescending(e => e.StartDate).ToList(); }
 
-    public bool CanEdit(Event ev, string userId, bool isAdmin) => isAdmin || ev.OrganizerId == userId;
+    public bool CanEdit(Event ev, string userId, bool isAdmin) => EventRules.CanManage(ev, userId, isAdmin);
 
     public (bool Ok, string Message, int Id) SaveEvent(EventInput i, string organizerId, string organizerName, bool isAdmin)
     {
@@ -158,9 +160,8 @@ public class FakeEventService : IEventService
                 e = _events.FirstOrDefault(x => x.Id == i.Id);
                 if (e == null) return (false, "Event not found.", 0);
                 if (!CanEdit(e, organizerId, isAdmin)) return (false, "You are not allowed to edit this event.", 0);
-                var confirmed = _regs.Count(r => r.EventId == e.Id && r.Status == RegistrationStatus.Confirmed);
-                if (e.Status == EventStatus.Published && i.Capacity < confirmed)
-                    return (false, $"Capacity cannot be lower than the current {confirmed} confirmed registrations.", e.Id);
+                var error = EventRules.CapacityError(e, i.Capacity, Confirmed(e.Id));
+                if (error != null) return (false, error, e.Id);
             }
             e.Title = i.Title; e.Description = i.Description; e.Requirements = i.Requirements; e.CategoryId = i.CategoryId;
             e.Venue = i.Venue; e.StartDate = i.StartDate; e.EndDate = i.EndDate; e.Capacity = i.Capacity; e.RegistrationDeadline = i.RegistrationDeadline;
@@ -175,6 +176,8 @@ public class FakeEventService : IEventService
             var e = _events.FirstOrDefault(x => x.Id == eventId);
             if (e == null) return (false, "Event not found.");
             if (!CanEdit(e, userId, isAdmin)) return (false, "You are not allowed to change this event.");
+            var error = EventRules.StatusError(e, status, Confirmed(eventId));
+            if (error != null) return (false, error);
             e.Status = status;
             return (true, $"Event is now {status}.");
         }
@@ -196,47 +199,7 @@ public class FakeEventService : IEventService
         }
     }
 
-    // ---------------- Accounts ----------------
-    public AppUser? ValidateLogin(string email, string password)
-    { lock (_lock) return _users.FirstOrDefault(u => u.Email.Equals(email, StringComparison.OrdinalIgnoreCase) && u.Password == password); }
-
-    public (bool Ok, string Message, AppUser? User) RegisterStudent(RegisterInput i)
-    {
-        lock (_lock)
-        {
-            if (_users.Any(u => u.Email.Equals(i.Email, StringComparison.OrdinalIgnoreCase))) return (false, "This email is already registered.", null);
-            var u = new AppUser { FullName = i.FullName, Email = i.Email, Phone = i.Phone, Password = i.Password, Role = Roles.Student };
-            _users.Add(u);
-            return (true, "Account created.", u);
-        }
-    }
-
-    public AppUser? GetUser(string id) { lock (_lock) return _users.FirstOrDefault(u => u.Id == id); }
-
-    public (bool Ok, string Message) UpdateProfile(string id, ProfileInput i)
-    {
-        lock (_lock)
-        {
-            var u = _users.FirstOrDefault(x => x.Id == id);
-            if (u == null) return (false, "User not found.");
-            u.FullName = i.FullName; u.Phone = i.Phone;
-            return (true, "Profile updated.");
-        }
-    }
-
     // ---------------- Admin ----------------
-    public List<AppUser> GetUsers() { lock (_lock) return _users.OrderBy(u => u.FullName).ToList(); }
-
-    public (bool Ok, string Message) ChangeUserRole(string userId, string role)
-    {
-        lock (_lock)
-        {
-            var u = _users.FirstOrDefault(x => x.Id == userId);
-            if (u == null || !new[] { Roles.Student, Roles.Organizer, Roles.Admin }.Contains(role)) return (false, "Invalid request.");
-            u.Role = role; return (true, $"{u.FullName} is now {role}.");
-        }
-    }
-
     public (bool Ok, string Message) AddCategory(Category c)
     {
         lock (_lock)
@@ -265,7 +228,7 @@ public class FakeEventService : IEventService
             stats.TotalRegistrations = _regs.Count(r => r.Status == RegistrationStatus.Confirmed);
             stats.Attended = _regs.Count(r => r.Attendance == AttendanceStatus.Attended);
             stats.Absent = _regs.Count(r => r.Attendance == AttendanceStatus.Absent);
-            stats.UsersCount = _users.Count;
+            stats.UsersCount = _accounts.Count;
 
             foreach (var e in _events)
             {
