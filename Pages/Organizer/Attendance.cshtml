@@ -33,20 +33,20 @@ else
         {
             <tr>
                 <td>@(n++)</td>
-                        <td>@r.Student?.FullName</td>
-                        <td>@r.Student?.Email</td>
+                <td>@r.Student?.FullName</td>
+                <td>@r.Student?.Email</td>
                 <td>
-                            @if (r.Attendance?.AttendanceStatus == AttendanceStatus.Attended)
-                            {
-                        <span class="badge bg-success">Attended</span> 
-                    }
-                            else if (r.Attendance?.AttendanceStatus == AttendanceStatus.Absent)
-                            {
-                        <span class="badge bg-warning text-dark">Absent</span> 
-                    }
-                    else { 
+                @if (r.Attendance?.AttendanceStatus == AttendanceStatus.Attended)
+                {
+                    <span class="badge bg-success">Attended</span> 
+                }
+                else if (r.Attendance?.AttendanceStatus == AttendanceStatus.Absent)
+                {
+                    <span class="badge bg-warning text-dark">Absent</span> 
+                }
+                else { 
                         <span class="text-muted">Not recorded</span> 
-                    }
+                }
                 </td>
                 <td class="text-end">
                     <form method="post" class="d-inline-flex gap-1">
