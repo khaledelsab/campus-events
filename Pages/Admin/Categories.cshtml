@@ -1,12 +1,20 @@
 @page
 @model CampusEvents.Pages.Admin.CategoriesModel
-@{ ViewData["Title"] = "Categories"; }
+@{ 
+    ViewData["Title"] = "Categories"; 
+}
 
 <h1 class="h3 mb-3">Categories</h1>
 <div class="row g-4">
     <div class="col-lg-7">
         <table class="table bg-white shadow-sm">
-            <thead class="table-light"><tr><th>Name</th><th>Description</th><th></th></tr></thead>
+            <thead class="table-light">
+                <tr>
+                    <th>Name</th>
+                    <th>Description</th>
+                    <th></th>
+                </tr>
+            </thead>
             <tbody>
             @foreach (var c in Model.Categories)
             {
@@ -42,4 +50,6 @@
         </div></div>
     </div>
 </div>
-@section Scripts { <partial name="_ValidationScriptsPartial" /> }
+@section Scripts { 
+    <partial name="_ValidationScriptsPartial" /> 
+}
