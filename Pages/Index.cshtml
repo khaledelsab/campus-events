@@ -37,9 +37,9 @@
     <a asp-page="/Events/Index">See all &rarr;</a>
 </div>
 
-@if (!Model.Upcoming.Any())
+@if (!Model.Upcoming.Any(x => x != featured))
 {
-    <div class="alert alert-info">No upcoming events yet. Please check back soon.</div>
+    <div class="alert alert-info">No more upcoming events yet. Please check back soon.</div>
 }
 <div class="row g-4">
     @foreach (var e in Model.Upcoming.Where(x => x != featured))

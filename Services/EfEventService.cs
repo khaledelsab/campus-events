@@ -31,7 +31,9 @@ public class EfEventService(AppDbContext db) : IEventService
     public PagedResult<Event> SearchEvents(string? search, int? categoryId, DateTime? from, bool availableOnly, int page, int pageSize)
     {
         var q = db.Events.Include(e => e.Category)
-            .Where(e => e.Status == EventStatus.Published && e.StartDate >= DateTime.Now); if (!string.IsNullOrWhiteSpace(search))
+    .Where(e => e.Status == EventStatus.Published && e.StartDate >= DateTime.Now);
+
+        if (!string.IsNullOrWhiteSpace(search))
         {
             var term = search.Trim();
             q = q.Where(e => e.Title.Contains(term));
@@ -152,7 +154,8 @@ public class EfEventService(AppDbContext db) : IEventService
             .FirstOrDefault(x => x.Id == registrationId && x.Status == RegistrationStatus.Confirmed);
         if (r == null) return (false, "Only registered participants can be marked.");
         if (!CanEdit(r.Event!, userId, isAdmin)) return (false, "You are not allowed to record attendance for this event.");
-        if (r.Event!.Status == EventStatus.Cancelled) return (false, "Attendance cannot be recorded for a cancelled event."); 
+        if (r.Event!.Status == EventStatus.Cancelled) return (false, "Attendance cannot be recorded for a cancelled event.");
+        if (r.Event!.StartDate > DateTime.Now) return (false, "The event has not started yet.");
 
         r.Attendance ??= new Attendance();
         r.Attendance.AttendanceStatus = status;
