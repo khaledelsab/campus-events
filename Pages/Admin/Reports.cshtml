@@ -1,6 +1,8 @@
 @page
 @model CampusEvents.Pages.Admin.ReportsModel
-@{ ViewData["Title"] = "Dashboard"; }
+@{ 
+    ViewData["Title"] = "Dashboard"; 
+}
 
 <h1 class="h3 mb-1">Dashboard &amp; reports</h1>
 <p class="text-muted mb-4">Summary of events, registrations, remaining seats and attendance.</p>
@@ -42,7 +44,14 @@
         <div class="table-responsive">
         <table class="table bg-white shadow-sm">
             <thead class="table-light">
-                <tr><th>Event</th><th>Date</th><th style="width:25%">Seats used</th><th>Left</th><th>Attended</th><th>Absent</th></tr>
+                <tr>
+                    <th>Event</th>
+                    <th>Date</th>
+                    <th style="width:25%">Seats used</th>
+                    <th>Left</th>
+                    <th>Attended</th>
+                    <th>Absent</th>
+                </tr>
             </thead>
             <tbody>
             @foreach (var row in Model.Stats.Rows)

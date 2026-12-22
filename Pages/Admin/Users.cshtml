@@ -1,11 +1,21 @@
 @page
 @model CampusEvents.Pages.Admin.UsersModel
-@{ ViewData["Title"] = "Users"; }
+@{ 
+    ViewData["Title"] = "Users"; 
+}
 
 <h1 class="h3 mb-3">Manage users</h1>
 <div class="table-responsive">
 <table class="table bg-white shadow-sm">
-    <thead class="table-light"><tr><th>Name</th><th>Email</th><th>Phone</th><th>Role</th><th></th></tr></thead>
+    <thead class="table-light">
+        <tr>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Phone</th>
+            <th>Role</th>
+            <th></th>
+        </tr>
+    </thead>
     <tbody>
     @foreach (var u in Model.Users)
     {
