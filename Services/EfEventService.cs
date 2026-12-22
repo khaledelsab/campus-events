@@ -30,8 +30,8 @@ public class EfEventService(AppDbContext db) : IEventService
 
     public PagedResult<Event> SearchEvents(string? search, int? categoryId, DateTime? from, bool availableOnly, int page, int pageSize)
     {
-        var q = db.Events.Include(e => e.Category).Where(e => e.Status == EventStatus.Published);
-        if (!string.IsNullOrWhiteSpace(search))
+        var q = db.Events.Include(e => e.Category)
+            .Where(e => e.Status == EventStatus.Published && e.StartDate >= DateTime.Now); if (!string.IsNullOrWhiteSpace(search))
         {
             var term = search.Trim();
             q = q.Where(e => e.Title.Contains(term));
@@ -39,8 +39,8 @@ public class EfEventService(AppDbContext db) : IEventService
         if (categoryId.HasValue) q = q.Where(e => e.CategoryId == categoryId);
         if (from.HasValue) q = q.Where(e => e.StartDate >= from.Value.Date);
         if (availableOnly)
-            q = q.Where(e => db.EventRegistrations.Count(r => r.EventId == e.Id && r.Status == RegistrationStatus.Confirmed) < e.Capacity);
-
+            q = q.Where(e => e.RegistrationDeadline >= DateTime.Now &&
+                db.EventRegistrations.Count(r => r.EventId == e.Id && r.Status == RegistrationStatus.Confirmed) < e.Capacity);
         page = Math.Max(1, page);
         return new PagedResult<Event>
         {
