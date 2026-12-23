@@ -1,10 +1,13 @@
 @model Event
 @* one event card,, used in the home page and the events catalogue. *@
+// Card for displaying event details in a concise format
 <div class="card h-100 event-card shadow-sm">
+	// Card header displaying the event category and seats badge
     <div class="card-header-strip cat-@(Model.CategoryId % 4)">
         <span class="fw-semibold"><i class="bi bi-tag me-1"></i>@Model.Category?.Name</span>
         <partial name="_SeatsBadge" model="Model" />
     </div>
+	// Card body containing event title, date, and venue
     <div class="card-body d-flex flex-column">
         <div class="d-flex gap-3 mb-3">
             <div class="date-box">

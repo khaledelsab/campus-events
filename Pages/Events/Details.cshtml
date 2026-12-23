@@ -1,13 +1,13 @@
 @page "{id:int}"
 @model CampusEvents.Pages.Events.DetailsModel
 @{ ViewData["Title"] = Model.Event.Title; }
-
+// Display breadcrumb navigation for the event details page
 <nav aria-label="breadcrumb"><ol class="breadcrumb">
     <li class="breadcrumb-item"><a asp-page="/Index">Home</a></li>
     <li class="breadcrumb-item"><a asp-page="/Events/Index">Events</a></li>
     <li class="breadcrumb-item active">@Model.Event.Title</li>
 </ol></nav>
-
+// Display the main content of the event details page, including event information and registration options
 <div class="row g-4">
     <div class="col-lg-8">
         <span class="badge bg-primary mb-2">@Model.Event.Category?.Name</span>
@@ -23,7 +23,7 @@
             <p>@Model.Event.Requirements</p>
         }
     </div>
-
+	// Display the sidebar with event details and registration options
     <div class="col-lg-4">
         <div class="card shadow-sm sticky-box">
             <div class="card-body">
@@ -38,7 +38,7 @@
                 <div class="progress mb-3" role="progressbar" aria-label="Seats taken">
                     <div class="progress-bar" style="width:@(Model.Event.Capacity == 0 ? 0 : Model.Event.ConfirmedCount * 100 / Model.Event.Capacity)%"></div>
                 </div>
-
+				// Display registration options based on user authentication and role
                 @if (!User.Identity!.IsAuthenticated)
                 {
                     <a class="btn btn-primary w-100" asp-page="/Account/Login" asp-route-returnUrl="@Url.Page("/Events/Details", new { id = Model.Event.Id })">Sign in to register</a>

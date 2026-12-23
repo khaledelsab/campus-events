@@ -3,7 +3,7 @@
 @{ ViewData["Title"] = "Events"; }
 
 <h1 class="h3 mb-3">Event catalogue</h1>
-
+// Search form for filtering events by title, category, date, and availability
 <form method="get" class="card card-body shadow-sm mb-4">
     <div class="row g-2 align-items-end">
         <div class="col-md-4">
@@ -29,33 +29,37 @@
         <div class="col-md-1 d-grid"><button class="btn btn-primary">Go</button></div>
     </div>
 </form>
-
+// Display the total number of events found based on the search criteria
 <p class="text-muted small">@Model.Result.Total event(s) found</p>
-
+// Display a warning message if no events match the search criteria
 @if (!Model.Result.Items.Any())
 {
     <div class="alert alert-warning">No events match your search. <a asp-page="/Events/Index">Clear filters</a></div>
 }
+// Display a grid of event cards for the events found
 <div class="row g-4">
     @foreach (var e in Model.Result.Items)
     {
         <div class="col-sm-6 col-lg-4"><partial name="_EventCard" model="e" /></div>
     }
 </div>
-
+// Display pagination controls if there are multiple pages of events
 @if (Model.Result.TotalPages > 1)
 {
     <nav class="mt-4" aria-label="Pagination">
         <ul class="pagination justify-content-center">
+			// Previous page link, disabled if on the first page
             <li class="page-item @(Model.Result.Page <= 1 ? "disabled" : "")">
                 <a class="page-link" asp-page="/Events/Index" asp-route-PageNumber="@(Model.Result.Page - 1)" asp-route-Search="@Model.Search" asp-route-CategoryId="@Model.CategoryId" asp-route-From="@(Model.From?.ToString("yyyy-MM-dd"))" asp-route-AvailableOnly="@Model.AvailableOnly">Previous</a>
             </li>
+			// Loop through each page number and create a link for it, highlighting the current page
             @for (var p = 1; p <= Model.Result.TotalPages; p++)
             {
                 <li class="page-item @(p == Model.Result.Page ? "active" : "")">
                     <a class="page-link" asp-page="/Events/Index" asp-route-PageNumber="@p" asp-route-Search="@Model.Search" asp-route-CategoryId="@Model.CategoryId" asp-route-From="@(Model.From?.ToString("yyyy-MM-dd"))" asp-route-AvailableOnly="@Model.AvailableOnly">@p</a>
                 </li>
             }
+			// Next page link, disabled if on the last page
             <li class="page-item @(Model.Result.Page >= Model.Result.TotalPages ? "disabled" : "")">
                 <a class="page-link" asp-page="/Events/Index" asp-route-PageNumber="@(Model.Result.Page + 1)" asp-route-Search="@Model.Search" asp-route-CategoryId="@Model.CategoryId" asp-route-From="@(Model.From?.ToString("yyyy-MM-dd"))" asp-route-AvailableOnly="@Model.AvailableOnly">Next</a>
             </li>

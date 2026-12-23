@@ -3,7 +3,7 @@
 @{ ViewData["Title"] = "My registrations"; }
 
 <h1 class="h3 mb-3">My registrations</h1>
-
+// Display a table of the student's event registrations, including event details and registration status
 @if (!Model.Registrations.Any())
 {
     <div class="alert alert-info">You have not registered for any event yet. <a asp-page="/Events/Index">Browse events</a></div>
@@ -25,12 +25,14 @@ else
                 <td>@r.Event.Venue</td>
                 <td>@r.RegistrationDate.ToString("dd MMM yyyy")</td>
                 <td>
+							// Display the registration status with appropriate badges based on the registration and event status
                     @if (r.Status == RegistrationStatus.Cancelled) { <span class="badge bg-secondary">Cancelled</span> }
                     else if (r.Event.Status == EventStatus.Cancelled) { <span class="badge bg-danger">Event cancelled</span> }
                     else if (upcoming) { <span class="badge bg-success">Upcoming</span> }
                     else { <span class="badge bg-dark">Past</span> }
                 </td>
                 <td>
+							// Display the attendance status with appropriate badges based on the attendance record
                             @if (r.Attendance?.AttendanceStatus == AttendanceStatus.Attended)
                             {
                                 <span class="badge bg-success">Attended</span>
@@ -39,6 +41,7 @@ else
                     else { <span class="text-muted">Not recorded</span> }
                 </td>
                 <td class="text-end">
+							// Display a cancel button for upcoming confirmed registrations, allowing the student to cancel their registration if desired
                     @if (r.Status == RegistrationStatus.Confirmed && upcoming)
                     {
                         <form method="post" asp-page-handler="Cancel" asp-route-id="@r.Id">

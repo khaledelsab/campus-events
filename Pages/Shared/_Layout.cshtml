@@ -20,6 +20,8 @@
                     <ul class="navbar-nav me-auto">
                         <li class="nav-item"><a class="nav-link" asp-page="/Index">Home</a></li>
                         <li class="nav-item"><a class="nav-link" asp-page="/Events/Index">Events</a></li>
+
+                        // Navigation items based on user roles
                         @if (User.IsInRole(Roles.Student))
                         {
                             <li class="nav-item"><a class="nav-link" asp-page="/Student/MyRegistrations">My Registrations</a></li>
@@ -41,6 +43,7 @@
                         }
                     </ul>
                     <ul class="navbar-nav">
+						// User authentication links
                         @if (User.Identity?.IsAuthenticated == true)
                         {
                             <li class="nav-item dropdown">
@@ -59,6 +62,7 @@
                                 </ul>
                             </li>
                         }
+                        
                         else
                         {
                             <li class="nav-item"><a class="nav-link" asp-page="/Account/Login">Log in</a></li>
@@ -71,6 +75,7 @@
     </header>
 
     <main class="container py-4 flex-grow-1">
+		// Display success and error messages from TempData
         @if (TempData["Success"] is string ok)
         {
             <div class="alert alert-success alert-dismissible fade show" role="alert">@ok<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button></div>
